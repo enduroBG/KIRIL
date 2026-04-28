@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Кирилизатор - GitHub Edition</title>
+    <title>Кирилизатор PRO - GitHub Edition</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #0B1F2A; /* Тъмен фон от RealCheck */
+            --bg: #0B1F2A;
             --card: #111827;
-            --accent: #22C55E; /* Зелен акцент */
+            --accent: #22C55E;
             --text: #e5e7eb;
             --muted: #9ca3af;
             --border: #1f2937;
             --red: #ef4444;
         }
 
-        * { box-sizing: border-box; transition: all 0.3s ease; }
+        * { box-sizing: border-box; transition: all 0.2s ease; }
 
         body {
             margin: 0;
@@ -44,16 +44,10 @@
             font-size: 38px;
             font-weight: 800;
             margin: 0;
-            letter-spacing: -1px;
+            text-transform: uppercase;
         }
 
         .header h1 span { color: var(--accent); }
-
-        .header p {
-            color: var(--muted);
-            margin-top: 10px;
-            font-size: 18px;
-        }
 
         .main-grid {
             display: grid;
@@ -108,6 +102,12 @@
             outline: none;
         }
 
+        #outputField {
+            text-transform: uppercase; /* Визуално форматиране */
+            font-weight: 600;
+            color: #fff;
+        }
+
         textarea:focus {
             border-color: var(--accent);
             box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.1);
@@ -129,24 +129,19 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            font-size: 14px;
+            text-transform: uppercase;
+            font-size: 13px;
         }
 
         .btn-primary { background: var(--accent); color: #064e3b; }
-        .btn-primary:hover { transform: translateY(-2px); opacity: 0.9; }
-
-        .btn-outline { 
-            background: transparent; 
-            border: 1px solid var(--border); 
-            color: var(--text); 
-        }
-        .btn-outline:hover { background: #1f2937; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn:hover { transform: translateY(-2px); opacity: 0.9; }
 
         .footer {
             margin-top: 50px;
             text-align: center;
             color: var(--muted);
-            font-size: 14px;
+            font-size: 13px;
         }
     </style>
 </head>
@@ -155,15 +150,15 @@
 <div class="container">
     <div class="header">
         <h1>Кири<span>лизатор</span></h1>
-        <p>Интелигентно преобразуване със запазване на смисъла</p>
+        <p style="color: var(--muted);">Превод и ограничаване до 100 символа</p>
     </div>
 
     <div class="main-grid">
         <div class="editor-card">
             <div class="label-row">
-                <span class="label">Вход (Latin)</span>
+                <span class="label">Вход (Латиница)</span>
             </div>
-            <textarea id="inputField" placeholder="Napishi neshto na shlyokavica..."></textarea>
+            <textarea id="inputField" placeholder="Napishi neshto tuk..."></textarea>
             <div class="btn-row">
                 <button class="btn btn-outline" onclick="clearText()">🗑️ Изчисти</button>
             </div>
@@ -171,23 +166,22 @@
 
         <div class="editor-card">
             <div class="label-row">
-                <span class="label">Резултат (Кирилица)</span>
+                <span class="label">Резултат (ГЛАВНИ БУКВИ)</span>
                 <span class="char-count" id="counter">0 / 100</span>
             </div>
-            <textarea id="outputField" readonly placeholder="Резултатът ще се появи тук..."></textarea>
+            <textarea id="outputField" readonly placeholder="РЕЗУЛТАТЪТ ЩЕ СЕ ПОЯВИ ТУК..."></textarea>
             <div class="btn-row">
-                <button class="btn btn-primary" onclick="copyText()">📋 Копирай текста</button>
+                <button class="btn btn-primary" onclick="copyText()">📋 Копирай</button>
             </div>
         </div>
     </div>
 
     <div class="footer">
-        Проект на Анастасия &bull; 2024 &bull; GitHub Pages
+        © 2024 Анастасия | Проект Кирилизатор | GitHub Pages
     </div>
 </div>
 
 <script>
-    // Пълна карта за фонетична транслитерация
     const translitMap = {
         'a': 'а', 'b': 'б', 'v': 'в', 'g': 'г', 'd': 'д', 'e': 'е', 'f': 'ф',
         'z': 'з', 'i': 'и', 'y': 'й', 'k': 'к', 'l': 'л', 'm': 'м', 'n': 'н',
@@ -203,34 +197,26 @@
         let rawText = input.value;
         let converted = convert(rawText.toLowerCase());
         
-        // ЛОГИКА: Ограничение до 100 символа със запазване на думите
-        let finalResult = converted;
+        // ОГРАНИЧЕНИЕ: 100 символа със запазване на смисъла
+        let result = converted;
         if (converted.length > 100) {
             let truncated = converted.substring(0, 100);
             let lastSpace = truncated.lastIndexOf(" ");
-            
-            // Ако има интервал, режем до него, за да не чупим думата
-            if (lastSpace > 50) { 
+            if (lastSpace > 60) { 
                 truncated = truncated.substring(0, lastSpace);
             }
-            finalResult = truncated + "...";
+            result = truncated + "...";
         }
 
-        output.value = finalResult;
-        counter.innerText = `${finalResult.length} / 100`;
-        
-        // Визуална индикация за лимита
-        counter.style.color = finalResult.length >= 100 ? "var(--red)" : "var(--muted)";
+        // ПРЕОБРАЗУВАНЕ В ГЛАВНИ БУКВИ
+        output.value = result.toUpperCase();
+        counter.innerText = `${result.length} / 100`;
+        counter.style.color = result.length >= 100 ? "var(--red)" : "var(--muted)";
     });
 
     function convert(text) {
-        // Замяна на сложни комбинации първо
-        text = text.replace(/sht/g, 'щ');
-        text = text.replace(/sh/g, 'ш');
-        text = text.replace(/ch/g, 'ч');
-        text = text.replace(/zh/g, 'ж');
-        text = text.replace(/yu/g, 'ю');
-        text = text.replace(/ya/g, 'я');
+        text = text.replace(/sht/g, 'щ').replace(/sh/g, 'ш').replace(/ch/g, 'ч')
+                   .replace(/zh/g, 'ж').replace(/yu/g, 'ю').replace(/ya/g, 'я');
 
         let res = "";
         for (let char of text) {
@@ -243,8 +229,9 @@
         if (!output.value) return;
         navigator.clipboard.writeText(output.value);
         const btn = document.querySelector('.btn-primary');
-        btn.innerText = "✅ Копирано!";
-        setTimeout(() => { btn.innerHTML = "📋 Копирай текста"; }, 2000);
+        const originalText = btn.innerHTML;
+        btn.innerText = "✅ КОПИРАНО!";
+        setTimeout(() => { btn.innerHTML = originalText; }, 2000);
     }
 
     function clearText() {
